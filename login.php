@@ -54,7 +54,7 @@ if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_user_id'])) {
     if (!$rememberConn->connect_error) {
          
         if (empty($_SESSION['user_email'])) {
-            $stmt = $rememberConn->prepare("SELECT email FROM User WHERE userID = ?");
+            $stmt = $rememberConn->prepare("SELECT email FROM user WHERE userID = ?");
             $stmt->bind_param("s", $_SESSION['user_id']);
             $stmt->execute();
             $res = $stmt->get_result();
@@ -92,7 +92,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (!empty($email) && !empty($user_password)) {
          
-        $stmt = $conn->prepare("SELECT userID, name, password, role, email FROM User WHERE email = ?");
+        $stmt = $conn->prepare("SELECT userID, name, password, role, email FROM user WHERE email = ?");
         $stmt->bind_param("s", $email);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -108,7 +108,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                 if (!$uses_password_hash || password_needs_rehash($user['password'], PASSWORD_DEFAULT)) {
                     $upgraded_password = password_hash($user_password, PASSWORD_DEFAULT);
-                    $password_stmt = $conn->prepare('UPDATE User SET password = ? WHERE userID = ?');
+                    $password_stmt = $conn->prepare('UPDATE user SET password = ? WHERE userID = ?');
                     $password_stmt->bind_param('ss', $upgraded_password, $user['userID']);
                     $password_stmt->execute();
                     $password_stmt->close();

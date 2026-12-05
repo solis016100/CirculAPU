@@ -101,7 +101,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $step = 2;
         } else {
             require_once 'db.php';
-            $check_stmt = $conn->prepare("SELECT userID FROM User WHERE email = ?");
+            $check_stmt = $conn->prepare("SELECT userID FROM user WHERE email = ?");
             $check_stmt->bind_param("s", $email);
             $check_stmt->execute();
             $check_result = $check_stmt->get_result();
@@ -110,7 +110,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $error_message = "An account with this email already exists.";
                 $step = 1;
             } else {
-                $id_query = "SELECT MAX(CAST(SUBSTRING(userID, 2) AS UNSIGNED)) as max_id FROM User";
+                $id_query = "SELECT MAX(CAST(SUBSTRING(userID, 2) AS UNSIGNED)) as max_id FROM user";
                 $id_result = $conn->query($id_query);
                 $row = $id_result->fetch_assoc();
                 $next_num = ($row['max_id'] ? $row['max_id'] : 6) + 1;
@@ -118,11 +118,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                 $hashed_password = password_hash($user_password, PASSWORD_BCRYPT);
 
-                $insert_stmt = $conn->prepare("INSERT INTO User (userID, name, email, password, role, status, ecopoint) VALUES (?, ?, ?, ?, 'Member', 'Active', 0)");
+                $insert_stmt = $conn->prepare("INSERT INTO user (userID, name, email, password, role, status, ecopoint) VALUES (?, ?, ?, ?, 'Member', 'Active', 0)");
                 $insert_stmt->bind_param("ssss", $new_user_id, $name, $email, $hashed_password);
 
                 if ($insert_stmt->execute()) {
-                    $tier_stmt = $conn->prepare("INSERT INTO UserTier (userTierID, userID, tierID) VALUES (CONCAT('UT', ?), ?, 'T001')");
+                    $tier_stmt = $conn->prepare("INSERT INTO usertier (userTierID, userID, tierID) VALUES (CONCAT('UT', ?), ?, 'T001')");
                     $tier_stmt->bind_param("ss", $new_user_id, $new_user_id);
                     $tier_stmt->execute();
                     $tier_stmt->close();

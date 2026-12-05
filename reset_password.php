@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
     require_once 'db.php';
 
-    $stmt = $conn->prepare("SELECT userID FROM User WHERE email = ?");
+    $stmt = $conn->prepare("SELECT userID FROM user WHERE email = ?");
     $stmt->bind_param("s", $email);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -121,7 +121,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
 
             $hashed_password = password_hash($new_password, PASSWORD_BCRYPT);
-            $update_stmt = $conn->prepare("UPDATE User SET password = ? WHERE email = ?");
+            $update_stmt = $conn->prepare("UPDATE user SET password = ? WHERE email = ?");
             $update_stmt->bind_param("ss", $hashed_password, $email);
 
             if ($update_stmt->execute()) {
