@@ -176,7 +176,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <ul>
                     <li><strong>Member:</strong> <code>amir@apu.edu.my</code></li>
                     <li><strong>Manager:</strong> <code>manager@apu.edu.my</code></li>
-                    <li><strong>Auditor:</strong> <code>auditor@apu.edu.my</code></li>
+                    <li><strong>Auditor:</strong> <code>auditor@apu.edu.my</code></li><br>
                 </ul>
             </div>
             <form action="login.php" method="POST">
