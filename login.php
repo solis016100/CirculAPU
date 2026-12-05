@@ -172,11 +172,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <?php endif; ?>
             <div class="trial-accounts">
                 <h2>Trial Accounts</h2>
-                <p>Password for all three accounts: <code>P@ssw0rd!23</code></p>
+                <p>Shared trial password: <code>P@ssw0rd!23</code></p>
                 <ul>
                     <li><strong>Member:</strong> <code>amir@apu.edu.my</code></li>
                     <li><strong>Manager:</strong> <code>manager@apu.edu.my</code></li>
-                    <li><strong>Auditor:</strong> <code>auditor@apu.edu.my</code></li><br>
+                    <li><strong>Auditor:</strong> <code>auditor@apu.edu.my</code></li>
+                    <li><strong>Admin:</strong> <code>admin@apu.edu.my</code></li><br>
                 </ul>
             </div>
             <form action="login.php" method="POST">
