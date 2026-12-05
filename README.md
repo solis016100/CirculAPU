@@ -10,7 +10,22 @@ CirculAPU is a sustainability and circular-economy web application developed for
 - HTML, CSS, and JavaScript
 - PHPMailer for email-related features
 
-The project is designed to run locally with XAMPP.
+CirculAPU runs on EDEN for production. XAMPP is supported for local development.
+
+## EDEN deployment
+
+The production site runs at [circulapu.zolstice.me](https://circulapu.zolstice.me/). Cloudflare Tunnel sends requests to Caddy on EDEN. Caddy routes this hostname to the CirculAPU directory served by the `eden-apache` Docker container. PHP connects to the `circulapu_db` database on `eden-mariadb` over the Docker network.
+
+| Component | Location |
+| --- | --- |
+| GitHub repository | [solis016100/CirculAPU](https://github.com/solis016100/CirculAPU) |
+| EDEN source checkout | `~/eden-src/CirculAPU` under the deployment user's home directory |
+| Live application on EDEN | `/srv/eden/projects/www/CirculAPU` |
+| Live application in Apache | `/var/www/html/CirculAPU` |
+| Deployment script | `/opt/eden/scripts/deploy-circulapu.sh` |
+| Deployment log | `/var/log/circulapu-deploy.log` |
+
+Push code to GitHub to deploy it. EDEN checks for updates every minute, pulls changes into the source checkout, and copies them to the live directory. The script preserves the live database configuration, uploads, and installed dependencies. Import database changes and update PHP dependencies separately. Files removed in Git need to be removed from the live directory separately.
 
 ## User roles
 
@@ -24,29 +39,12 @@ After login, `dashboard.php` sends each user to the dashboard for their assigned
 ## Local installation
 
 1. Install XAMPP with PHP 8.1 or later.
-2. Place the project at:
-
-   ```text
-   C:\xampp\htdocs\CirculAPU
-   ```
-
+2. Place the project in `C:\xampp\htdocs\CirculAPU`.
 3. Start **Apache** and **MySQL** from the XAMPP Control Panel.
 4. Open phpMyAdmin at `http://localhost/phpmyadmin`.
 5. Import `circulapu_db.sql`. The script creates and populates the `circulapu_db` database.
-6. Check the database settings in `db.php`. The default local configuration is:
-
-   ```text
-   Host: localhost
-   User: root
-   Password: (empty)
-   Database: circulapu_db
-   ```
-
-7. Open the application:
-
-   ```text
-   http://localhost/CirculAPU/
-   ```
+6. In `db.php`, set the database host to `localhost` and the database name to `circulapu_db`. Use your local MySQL account.
+7. Open `http://localhost/CirculAPU/`.
 
 The root URL redirects to `login.php`. New member accounts can be created through `signup.php`.
 
@@ -58,16 +56,16 @@ CirculAPU/
 ├── Auditor/               Missions, rewards, badges, and verification
 ├── Manager/               Asset, category, transaction, and report handling
 ├── Members/               Marketplace and member-facing features
-├── PHPMailer/              Email delivery library
-├── assets/                 Shared images and front-end assets
-├── uploads/                User-uploaded asset, report, and submission files
-├── circulapu_db.sql        Database schema and seed data
-├── db.php                  Shared database connection
-├── dashboard.php           Role-based dashboard router
-├── index.php               Entry-point redirect
-├── login.php               Authentication page
-├── signup.php              Member registration page
-└── style.css               Shared application styles
+├── PHPMailer/             Email delivery library
+├── assets/                Shared images and front-end assets
+├── uploads/               User-uploaded asset, report, and submission files
+├── circulapu_db.sql       Database schema and seed data
+├── db.php                 Shared database connection
+├── dashboard.php          Role-based dashboard router
+├── index.php              Entry-point redirect
+├── login.php              Authentication page
+├── signup.php             Member registration page
+└── style.css              Shared application styles
 ```
 
 ## Main features
@@ -86,32 +84,19 @@ CirculAPU/
 
 ## Email configuration
 
-Signup and password reset emails use Gmail SMTP through PHPMailer. Set `CIRCULAPU_SMTP_USERNAME` to the Gmail address and `CIRCULAPU_SMTP_PASSWORD` to a newly generated Gmail app password. The Gmail address also serves as the sender address.
-
-For local XAMPP, open Apache's `httpd.conf` from the XAMPP Control Panel and add these directives. Replace the placeholders in that local Apache configuration and restart Apache.
-
-```apache
-SetEnv CIRCULAPU_SMTP_USERNAME "your-account@gmail.com"
-SetEnv CIRCULAPU_SMTP_PASSWORD "your-new-app-password"
-```
-
-Keep the actual values in the server configuration outside the repository.
+Signup and password reset use PHPMailer. EDEN provides the `eden-mail` SMTP relay on port `587` on the internal Docker network. Configure PHPMailer for the deployment in server-side configuration. For local development, use your own SMTP configuration. Keep mail credentials outside the repository.
 
 ## Upload permissions
 
-The web server must have write access to `uploads/` and its subdirectories. Uploaded files should be treated as application data and backed up separately from the source code.
+The web server must have write access to `uploads/` and its subdirectories. Back up uploaded files separately from the source code.
 
 ## Troubleshooting
 
-- **Database connection failed:** confirm MySQL is running and that the values in `db.php` match the local MySQL account.
-- **Page not found:** confirm the folder name is exactly `CirculAPU` under `C:\xampp\htdocs` and use `http://localhost/CirculAPU/`.
-- **Images or styles are missing:** the application uses `/CirculAPU/...` absolute paths, so changing the project folder or URL base requires updating those paths.
-- **Uploads fail:** check PHP upload limits and ensure Apache can write to the `uploads/` directory.
-- **Email is not sent:** verify the SMTP configuration, credentials, port, and encryption settings used by PHPMailer.
-
-## Security notes
-
-This repository uses local XAMPP database defaults. For deployment, use a dedicated database account with a strong password, move secrets to environment configuration, enable HTTPS, restrict upload types and sizes, and disable detailed production error output.
+- **Database connection failed** — On EDEN, check that `eden-mariadb` is running and the live `db.php` points to `circulapu_db`. For XAMPP, check your local MySQL service and account settings.
+- **Page or static asset fails to load** — Check the requested URL and capitalization. On EDEN, confirm Apache can read the files and traverse their directories. After reproducing the error, inspect `sudo docker logs --tail 30 eden-apache`.
+- **Uploads fail** — Check PHP upload limits and Apache's write access to `uploads/`.
+- **Email is missing** — Check CirculAPU's mail configuration and the EDEN mail relay logs.
+- **A GitHub push is missing from the live site** — Check `/var/log/circulapu-deploy.log` on EDEN.
 
 ## License
 
